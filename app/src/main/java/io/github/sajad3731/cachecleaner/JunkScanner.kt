@@ -103,12 +103,8 @@ class JunkScanner(private val context: Context) {
                         else -> {
                             val (count, childEmpties) = walk(child, depth + 1)
                             files += count
-                            empties += childEmpties
-                            if (count == 0 && child.absolutePath !in protected) {
-                                // Report the topmost empty folder only; deleting it removes the rest.
-                                empties.removeAll { it.absolutePath.startsWith(child.absolutePath + "/") }
-                                empties += child
-                            }
+                            // Report the topmost empty folder only; deleting it removes the rest.
+                            if (count == 0 && child.absolutePath !in protected) empties += child else empties += childEmpties
                         }
                     }
                     continue
@@ -141,10 +137,10 @@ class JunkScanner(private val context: Context) {
                 continue
             }
             val ok = when {
-                item.contentsOnly -> item.file.listFiles()?.map { it.deleteRecursively() }?.all { it } ?: false
+                item.contentsOnly -> item.file.listFiles()?.map(::deleteTree)?.all { it } ?: false
                 // Found empty, but a file may have arrived since: remove folders only, never files.
                 item.group == JunkGroup.EMPTY_FOLDERS -> deleteEmptyFolders(item.file)
-                else -> item.file.deleteRecursively()
+                else -> deleteTree(item.file)
             }
             if (ok) {
                 freed += item.bytes
@@ -154,6 +150,17 @@ class JunkScanner(private val context: Context) {
             }
         }
         return DeleteResult(freed, failed)
+    }
+
+    /**
+     * Deletes a file or folder tree. Unlike File.deleteRecursively, a link is removed itself and
+     * never followed, so a link inside a leftover folder cannot take the files it points to.
+     */
+    private fun deleteTree(file: File): Boolean {
+        if (!isLink(file) && file.isDirectory) {
+            file.listFiles()?.forEach(::deleteTree)
+        }
+        return file.delete() || (!isLink(file) && !file.exists())
     }
 
     /** Deletes a folder tree bottom-up; a folder that is no longer empty stays, with what is in it. */
@@ -223,7 +230,7 @@ class JunkScanner(private val context: Context) {
 
     companion object {
         /** Download files at least this big ... */
-        const val OLD_DOWNLOAD_MIN_BYTES = 50L shl 20
+        const val OLD_DOWNLOAD_MIN_BYTES = 50 * Prefs.MB
 
         /** ... and unchanged for this long count as old downloads. */
         val OLD_DOWNLOAD_MIN_AGE_MS = TimeUnit.DAYS.toMillis(90)

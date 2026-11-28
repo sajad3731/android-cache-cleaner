@@ -3,12 +3,14 @@ package io.github.sajad3731.cachecleaner
 import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.DynamicColorsOptions
+import com.google.android.material.shape.ShapeAppearanceModel
 
 /** Light, dark or system theme, pure black for OLED, and wallpaper colours. */
 object Appearance {
@@ -53,6 +55,31 @@ object Appearance {
         if (prefs.dynamicColor) themed = DynamicColors.wrapContextIfAvailable(themed)
         if (prefs.pureBlack && isNight(themed)) themed.theme.applyStyle(R.style.ThemeOverlay_CacheCleaner_PureBlack, true)
         return themed
+    }
+}
+
+/**
+ * Corner shapes of a segmented list: round outer corners at the ends of a block, small ones
+ * between rows. Built once per list instead of once per bound row.
+ */
+class SegmentShapes(resources: Resources) {
+    private val outer = resources.getDimension(R.dimen.list_corner_outer)
+    private val inner = resources.getDimension(R.dimen.list_corner_inner)
+    private val shapes = Array(4) { i ->
+        val top = if (i and FIRST != 0) outer else inner
+        val bottom = if (i and LAST != 0) outer else inner
+        ShapeAppearanceModel.builder()
+            .setTopLeftCornerSize(top).setTopRightCornerSize(top)
+            .setBottomLeftCornerSize(bottom).setBottomRightCornerSize(bottom)
+            .build()
+    }
+
+    fun of(first: Boolean, last: Boolean): ShapeAppearanceModel =
+        shapes[(if (first) FIRST else 0) or (if (last) LAST else 0)]
+
+    private companion object {
+        const val FIRST = 1
+        const val LAST = 2
     }
 }
 

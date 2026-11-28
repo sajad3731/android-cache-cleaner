@@ -12,6 +12,7 @@ import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.material.appbar.MaterialToolbar
@@ -239,7 +240,9 @@ class AdvancedActivity : ThemedActivity() {
             .setMessage(R.string.privacy_policy_content)
             .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.view_online_policy) { _, _ ->
-                tryStart(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))))
+                if (!tryStart(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))))) {
+                    Toast.makeText(this, R.string.privacy_link_unavailable, Toast.LENGTH_SHORT).show()
+                }
             }
             .show()
     }

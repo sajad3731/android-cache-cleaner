@@ -14,7 +14,7 @@ import java.io.IOException
 data class AppCache(
     val packageName: String,
     val label: String,
-    /** Null when the scan skipped icons (the reminder only sums sizes). */
+    /** Null when the scan skipped icons: the reminder's scan, or a cache under the size limit. */
     val icon: Drawable?,
     val cacheBytes: Long,
 )
@@ -48,7 +48,12 @@ class CacheScanner(private val context: Context) {
         return mode == AppOpsManager.MODE_ALLOWED
     }
 
-    fun scan(withIcons: Boolean = true): ScanResult {
+    /**
+     * [details] false skips labels and icons, which cost more than the sizes themselves; the
+     * reminder only sums sizes. Icons load only for caches of at least [iconMinBytes]: smaller
+     * ones are hidden from the list, and a lower limit later brings a rescan with it.
+     */
+    fun scan(details: Boolean = true, iconMinBytes: Long = 0L): ScanResult {
         val user = Process.myUserHandle()
         val apps = installedApps().mapNotNull { info ->
             val cacheBytes = try {
@@ -67,8 +72,8 @@ class CacheScanner(private val context: Context) {
             if (cacheBytes <= 0L) return@mapNotNull null
             AppCache(
                 packageName = info.packageName,
-                label = info.loadLabel(packageManager).toString(),
-                icon = if (withIcons) info.loadIcon(packageManager) else null,
+                label = if (details) info.loadLabel(packageManager).toString() else info.packageName,
+                icon = if (details && cacheBytes >= iconMinBytes) info.loadIcon(packageManager) else null,
                 cacheBytes = cacheBytes,
             )
         }

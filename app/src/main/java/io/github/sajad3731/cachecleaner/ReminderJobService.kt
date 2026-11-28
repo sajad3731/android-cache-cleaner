@@ -51,7 +51,7 @@ class ReminderJobService : JobService() {
         private const val CHANNEL_ID = "reminder"
 
         /** Below this much cache to clean, the reminder stays quiet. */
-        const val MIN_REMIND_BYTES = 50L shl 20
+        const val MIN_REMIND_BYTES = 50 * Prefs.MB
 
         /** Matches the job to the saved schedule. Call after any schedule change. */
         fun apply(context: Context) {
@@ -85,7 +85,7 @@ class ReminderJobService : JobService() {
         fun check(context: Context) {
             val scanner = CacheScanner(context)
             if (!scanner.hasUsageAccess() || !canNotify(context)) return
-            val bytes = CleanPlan.targets(context, Prefs(context), scanner.scan(withIcons = false)).sumOf { it.cacheBytes }
+            val bytes = CleanPlan.targets(context, Prefs(context), scanner.scan(details = false)).sumOf { it.cacheBytes }
             // The job was stopped, or the reminder turned off, while the scan ran: post nothing.
             if (Thread.currentThread().isInterrupted || Prefs(context).schedule == Schedule.OFF) return
             if (bytes >= MIN_REMIND_BYTES) notify(context, bytes) else cancel(context)

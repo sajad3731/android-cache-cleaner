@@ -18,7 +18,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.shape.ShapeAppearanceModel
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -42,6 +41,8 @@ class MainActivity : ThemedActivity() {
     private var autoCleanAfterScan = false
     private var cleanFromReminder = false
     private var lastResult = ScanResult(emptyList())
+    // A scan result is on screen, so a refresh can keep it up instead of blanking the header.
+    private var resultShown = false
 
     // Cache total before a cleaning started, to report how much it freed after the rescan.
     private var bytesBeforeClean = -1L
@@ -162,9 +163,17 @@ class MainActivity : ThemedActivity() {
         }
         if (scanning || CacheCleanerService.instance?.isRunning == true) return
         scanning = true
-        showBusy(getString(R.string.scanning))
+        // Back from Settings or Advanced, the list stays up while it refreshes; after a
+        // cleaning, the header says it is measuring.
+        if (resultShown && pendingReport == null && !autoCleanAfterScan) {
+            scanProgress.visibility = View.VISIBLE
+            primaryButton.isEnabled = false
+        } else {
+            showBusy(getString(R.string.scanning))
+        }
+        val iconMinBytes = prefs.minCleanBytes
         io.execute {
-            val result = scanner.scan()
+            val result = scanner.scan(iconMinBytes = iconMinBytes)
             runOnUiThread {
                 scanning = false
                 if (!isFinishing && !isDestroyed) showResult(result)
@@ -181,6 +190,7 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun showNeedsUsageAccess() {
+        resultShown = false
         adapter.submit(emptyList(), emptySet())
         scanProgress.visibility = View.GONE
         totalSize.visibility = View.GONE
@@ -194,6 +204,7 @@ class MainActivity : ThemedActivity() {
 
     private fun showResult(result: ScanResult) {
         lastResult = result
+        resultShown = true
         scanProgress.visibility = View.GONE
         showReport(result)
         // Caches under the size limit are left out: Clean all skips them, so the list does too.
@@ -380,8 +391,7 @@ class MainActivity : ThemedActivity() {
     private inner class AppCacheAdapter(private val header: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private var apps: List<AppCache> = emptyList()
         private var skipped: Set<String> = emptySet()
-        private val outer = resources.getDimension(R.dimen.list_corner_outer)
-        private val inner = resources.getDimension(R.dimen.list_corner_inner)
+        private val shapes = SegmentShapes(resources)
 
         // The whole list changes after every scan.
         @Suppress("NotifyDataSetChanged")
@@ -413,12 +423,7 @@ class MainActivity : ThemedActivity() {
             private val clear: MaterialButton = view.findViewById(R.id.clearButton)
 
             fun bind(app: AppCache, index: Int) {
-                val top = if (index == 0) outer else inner
-                val bottom = if (index == apps.lastIndex) outer else inner
-                card.shapeAppearanceModel = ShapeAppearanceModel.builder()
-                    .setTopLeftCornerSize(top).setTopRightCornerSize(top)
-                    .setBottomLeftCornerSize(bottom).setBottomRightCornerSize(bottom)
-                    .build()
+                card.shapeAppearanceModel = shapes.of(first = index == 0, last = index == apps.lastIndex)
                 val isSkipped = app.packageName in skipped
                 icon.setImageDrawable(app.icon)
                 icon.alpha = if (isSkipped) SKIPPED_ALPHA else 1f

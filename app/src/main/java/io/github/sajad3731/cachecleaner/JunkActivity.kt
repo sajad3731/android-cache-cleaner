@@ -24,7 +24,6 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.shape.ShapeAppearanceModel
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -251,8 +250,7 @@ class JunkActivity : ThemedActivity() {
     /** Header card, then one segmented block per group: its row, and its items while expanded. */
     private inner class JunkAdapter(private val header: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private var rows: List<Row> = listOf(Row.Header)
-        private val outer = resources.getDimension(R.dimen.list_corner_outer)
-        private val inner = resources.getDimension(R.dimen.list_corner_inner)
+        private val shapes = SegmentShapes(resources)
         private val gap = resources.getDimensionPixelSize(R.dimen.group_gap)
 
         // Groups open and close, and selection changes counts across a block.
@@ -293,13 +291,6 @@ class JunkActivity : ThemedActivity() {
             }
         }
 
-        private fun shape(card: MaterialCardView, top: Float, bottom: Float) {
-            card.shapeAppearanceModel = ShapeAppearanceModel.builder()
-                .setTopLeftCornerSize(top).setTopRightCornerSize(top)
-                .setBottomLeftCornerSize(bottom).setBottomRightCornerSize(bottom)
-                .build()
-        }
-
         inner class GroupHolder(view: View) : RecyclerView.ViewHolder(view) {
             private val card = view as MaterialCardView
             private val check: MaterialCheckBox = view.findViewById(R.id.groupCheck)
@@ -310,7 +301,7 @@ class JunkActivity : ThemedActivity() {
 
             fun bind(row: Row.Group, position: Int) {
                 val open = row.group in expanded
-                shape(card, outer, if (open) inner else outer)
+                card.shapeAppearanceModel = shapes.of(first = true, last = !open)
                 (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (position == 1) 0 else gap
                 title.setText(groupTitle(row.group))
                 description.text = groupDescription(row.group)
@@ -349,7 +340,7 @@ class JunkActivity : ThemedActivity() {
 
             fun bind(row: Row.Item) {
                 val item = row.item
-                shape(card, inner, if (row.last) outer else inner)
+                card.shapeAppearanceModel = shapes.of(first = false, last = row.last)
                 name.text = item.file.name
                 path.text = scanner.relativePath(item.file.parentFile ?: item.file).ifEmpty { "/" }
                 size.text = if (item.bytes > 0) Formatter.formatShortFileSize(this@JunkActivity, item.bytes) else ""

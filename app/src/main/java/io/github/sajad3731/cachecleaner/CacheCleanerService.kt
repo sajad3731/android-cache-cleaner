@@ -97,7 +97,12 @@ class CacheCleanerService : AccessibilityService() {
     private var startedDirect = false
     private var directFailures = 0
 
-    val isRunning: Boolean get() = step != Step.IDLE
+    /**
+     * From clean() until finish(). Kept apart from [step], which is still IDLE while the first
+     * app opens: a run whose every app fails to open must still end and remove its overlay.
+     */
+    var isRunning = false
+        private set
 
     override fun onServiceConnected() {
         instance = this
@@ -127,6 +132,8 @@ class CacheCleanerService : AccessibilityService() {
 
     fun clean(targets: List<CleanTarget>) {
         if (isRunning || targets.isEmpty()) return
+        isRunning = true
+        step = Step.IDLE
         resolveSettingsLabels()
         queue.clear()
         queue.addAll(targets)
@@ -189,6 +196,8 @@ class CacheCleanerService : AccessibilityService() {
 
     private fun next() {
         handler.removeCallbacksAndMessages(null)
+        // The previous app is done or failed: finish() must not count it as not reached.
+        current = null
         if (queue.isEmpty() && retryQueue.isNotEmpty()) {
             // Apps that failed once get one more try at the end, when Settings has settled.
             queue.addAll(retryQueue)
@@ -570,6 +579,7 @@ class CacheCleanerService : AccessibilityService() {
 
     private fun finish(stopped: Boolean) {
         if (!isRunning) return
+        isRunning = false
         handler.removeCallbacksAndMessages(null)
         step = Step.IDLE
         // Apps waiting for their second try count as skipped.
