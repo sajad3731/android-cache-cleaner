@@ -1,6 +1,5 @@
 package io.github.sajad3731.cachecleaner
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -16,7 +15,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -72,8 +70,13 @@ class MainActivity : ThemedActivity() {
         listTitle = header.findViewById(R.id.listTitle)
         scanProgress = header.findViewById(R.id.scanProgress)
         primaryButton = header.findViewById(R.id.primaryButton)
-        header.findViewById<View>(R.id.junkCard).setOnClickListener {
-            startActivity(Intent(this, JunkActivity::class.java))
+        val junkCard = header.findViewById<View>(R.id.junkCard)
+        if (Store.hasJunkCleaner) {
+            junkCard.setOnClickListener {
+                startActivity(Intent(this, JunkActivity::class.java))
+            }
+        } else {
+            junkCard.visibility = View.GONE
         }
 
         adapter = AppCacheAdapter(header)
@@ -340,33 +343,31 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun showEnableDialog(fallback: AppCache?) {
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.enable_title)
-            .setMessage(R.string.enable_message)
-            .setPositiveButton(R.string.enable_turn_on) { _, _ -> openAccessibilitySettings() }
-            .setNegativeButton(R.string.not_now, null)
-        if (fallback != null) {
-            dialog.setNeutralButton(R.string.open_app_settings) { _, _ ->
-                openAppDetails(fallback.packageName)
-            }
-        }
-        dialog.show()
+        Store.showAccessibilityDisclosure(
+            context = this,
+            onTurnOn = ::openAccessibilitySettings,
+            fallbackPackage = fallback?.packageName,
+            onOpenAppSettings = ::openAppDetails,
+        )
     }
 
     private fun openAccessibilitySettings() {
         // The per-service details page is reserved for system apps, so open the list.
-        if (!tryStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) setStatus(R.string.settings_unavailable)
+        if (!Store.tryStart(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
+            setStatus(R.string.settings_unavailable)
+        }
     }
 
     private fun openUsageAccessSettings() {
         // Some devices accept the package to jump straight to this app; all accept the list.
-        val opened = tryStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, packageUri())) ||
-            tryStart(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+        val opened = Store.tryStart(this, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, packageUri())) ||
+            Store.tryStart(this, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         if (!opened) setStatus(R.string.settings_unavailable)
     }
 
     private fun openAppDetails(packageName: String) {
-        val opened = tryStart(
+        val opened = Store.tryStart(
+            this,
             Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", packageName, null)
@@ -376,16 +377,6 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun packageUri(): Uri = Uri.fromParts("package", packageName, null)
-
-    private fun tryStart(intent: Intent): Boolean =
-        try {
-            startActivity(intent)
-            true
-        } catch (ignored: ActivityNotFoundException) {
-            false
-        } catch (ignored: SecurityException) {
-            false
-        }
 
     /** The summary card, then one row per app, drawn as one segmented list. */
     private inner class AppCacheAdapter(private val header: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

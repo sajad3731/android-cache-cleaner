@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Cache Cleaner</string>
     <string name="title">Cache Cleaner</string>
-    <string name="need_usage_access">To find each app\'s cache, Cache Cleaner needs usage access. Android uses it to report storage sizes; the app reads nothing else.</string>
+    <string name="need_usage_access">To show each app\'s cache size, Cache Cleaner reads the list of installed apps and needs usage access from Android. Everything runs on your device only—it never reads app usage history and never collects or shares any data. Without it, you can still use Junk files below.</string>
     <string name="grant_usage_access">Allow usage access</string>
     <string name="scanning">Scanning apps…</string>
     <string name="nothing_found">No cache found. Your apps are already clean.</string>
@@ -11,7 +11,7 @@
     <string name="clear_app_description">Clear the cache of %1$s</string>
     <string name="report_stopped">Stopped before the end.</string>
     <string name="enable_title">Turn on one-tap cleaning</string>
-    <string name="enable_message">Android lets no app clear another app\'s cache directly. Cache Cleaner can do it for you by opening each app\'s Storage page in Settings and pressing Clear cache, as you would.\n\nTo do this it uses an Accessibility service. It acts only on Settings screens and only while a cleaning you started is running. It does not read, collect or send anything else.\n\nIn the next screen, open Cache Cleaner and turn it on. If Android says the setting is restricted, open App info for Cache Cleaner, tap ⋮, then Allow restricted settings.</string>
+    <string name="enable_message">Android lets no app clear another app\'s cache directly. Cache Cleaner can do it for you by opening each app\'s Storage page in Settings and pressing Clear cache, as you would.\n\nTo do this, the Accessibility service reads only Settings screen labels to find Storage and Clear cache, and acts only while a cleaning you started is running. It never reads other apps and never collects, stores, or shares any data.\n\nIf you choose Not now, you can still view cache sizes, open each app\'s Settings page yourself, and use Junk files.\n\nIn the next screen, open Cache Cleaner and turn it on. If Android says the setting is restricted, open App info for Cache Cleaner, tap ⋮, then Allow restricted settings.</string>
     <string name="enable_turn_on">Turn on</string>
     <string name="not_now">Not now</string>
     <string name="open_app_settings">Open app settings</string>
@@ -95,7 +95,7 @@
         <item quantity="other">%1$d apps were skipped: %2$s.</item>
     </plurals>
     <string name="list_separator">", "</string>
-    <string name="privacy_policy_content">Cache Cleaner does not collect, transmit, or share personal data. It has no account, advertising, analytics, tracking, or internet permission.\n\nUsage access lets Android report each installed app\'s cache size to Cache Cleaner. The app lists installed apps only to show those sizes.\n\nThe Accessibility service is used only to open each chosen app\'s Storage page in Settings and press Clear cache, while a cleaning you started is running. It does not read or keep any other screen content.\n\nAll files access is used only by Junk files, to find and delete the leftovers you choose on the phone\'s shared storage. File names are shown on the screen and never leave the device.\n\nNotifications are used only for the cleaning reminder, if you turn it on.\n\nAll of this happens on the device. Your settings and a history of cleanings stay on the device; nothing is sent anywhere.</string>
+    <string name="privacy_policy_content">Cache Cleaner does not collect, transmit, or share personal data. It has no account, advertising, analytics, tracking, or internet permission, and includes no third-party service.\n\nUsage access lets Android report each installed app\'s cache size to Cache Cleaner without reading usage history. The installed apps list is used only to show cache sizes, pick apps to skip, and identify folders of removed apps.\n\nThe Accessibility service is used only to open each chosen app\'s Storage page in Settings and press Clear cache while a cleaning you started is running. It does not read, keep, or send any other screen content.\n\nAll files access (or storage access on Android 10 and older) is used only by Junk files, to find and delete the leftovers you choose on shared storage. App-private folders (Android/data and Android/obb) are never accessed, and file names stay on the device.\n\nNotifications are used only for the cleaning reminder if you turn it on, and run-at-startup keeps that reminder after a restart.\n\nAll of this happens on the device. Your settings and cleaning history stay on the device; nothing is sent anywhere.</string>
     <string name="section_service">One-tap cleaning</string>
     <string name="service_on">On. Clean all opens each app\'s Storage page in Settings and presses Clear cache for you.</string>
     <string name="service_off">Off. Turn on Cache Cleaner in Accessibility settings so Clean all can press Clear cache for you.</string>
@@ -110,8 +110,13 @@
     <string name="junk_title">Junk files</string>
     <string name="junk_card_summary">Leftover folders, installers, empty folders and more</string>
     <string name="junk_selected">Selected to delete</string>
-    <string name="junk_need_access">To find junk files on your phone\'s storage, Cache Cleaner needs All files access. It only looks for leftovers, and deletes only what you choose.</string>
+    <string name="junk_need_access">To find leftover folders, installers, thumbnail caches, empty folders, and old large downloads on shared storage, Cache Cleaner needs All files access. App-private folders (Android/data and Android/obb) are never touched, nothing leaves your device, and you pick what to delete.\n\nTap Not now to go back and keep using cache cleaning without this permission.</string>
+    <string name="junk_need_access_legacy">To find leftover folders, installers, thumbnail caches, empty folders, and old large downloads on shared storage, Cache Cleaner needs storage access. App-private folders (Android/data and Android/obb) are never touched, nothing leaves your device, and you pick what to delete.\n\nTap Not now to go back and keep using cache cleaning without this permission.</string>
     <string name="junk_allow_access">Allow all files access</string>
+    <string name="junk_allow_access_legacy">Allow storage access</string>
+    <string name="allow">Allow</string>
+    <string name="reminder_permission_title">Allow cleaning reminder notifications?</string>
+    <string name="reminder_permission_message">Cache Cleaner checks cache sizes on your device and sends a notification only when at least 50 MB can be cleared. Nothing is ever cleaned without you tapping it.\n\nIf you choose Not now, the reminder stays off and everything else works normally.</string>
     <string name="junk_scanning">Looking for junk files…</string>
     <string name="junk_deleting">Deleting…</string>
     <string name="junk_nothing_found">No junk files found.</string>

@@ -1,0 +1,24 @@
+Note for Cafe Bazaar reviewers (for "Additional notes for reviewer"):
+
+Cache Cleaner is a free, offline utility with no ads, no analytics, no accounts, and no INTERNET permission in its manifest. Nothing leaves the device. Below is why each permission is declared and how to test it:
+
+1) Usage access (PACKAGE_USAGE_STATS):
+Android's StorageStatsManager requires Usage access to report other apps' cache sizes. App usage history is never read. A clear explanation is shown on the main card before opening system settings, and Junk files + Advanced remain usable without it.
+
+2) Installed apps list (QUERY_ALL_PACKAGES):
+Required to scan every installed app's cache size (including system apps), let the user pick apps to skip, and identify leftover folders on shared storage belonging to uninstalled apps. Scanning starts only after the user sees the explanation and grants Usage access.
+
+3) Accessibility service (AccessibilityService, isAccessibilityTool="false"):
+Unprivileged Android apps cannot clear another app's cache directly via public APIs. Cache Cleaner uses its Accessibility service only while a user-started cleaning run is active: it opens each chosen app's Storage page in Settings and clicks only the verified Clear cache button (never Clear data/storage), behind a full-screen overlay with a Stop button. Both MainActivity and AdvancedActivity show an explicit disclosure dialog with a "Not now" decline path before opening Accessibility settings.
+
+4) All files access (MANAGE_EXTERNAL_STORAGE, or WRITE_EXTERNAL_STORAGE on Android 8–10):
+Used only in the optional Junk files section to find leftover folders, APK files, .thumbnails contents, empty folders, and old large downloads on shared storage, and delete only items checked by the user. Android/data and Android/obb are never read or touched. An explanation card with a "Not now" button is shown before requesting access.
+
+5) Notifications (POST_NOTIFICATIONS) & Boot (RECEIVE_BOOT_COMPLETED):
+Optional, used only if the user enables the daily or weekly reminder in Advanced (with an explanation dialog before the Android 13+ notification prompt). It checks total cache and notifies when at least 50 MB is available; tapping opens the app. It never cleans in the background.
+
+How a reviewer can test:
+1. Launch the app: observe the Usage access explanation card; verify Junk files and Advanced still open cleanly before granting it.
+2. Tap "Allow usage access" and grant it: the main list shows apps sorted by cache size.
+3. Tap "Clean all" (or "Turn on" in Advanced): observe the Accessibility disclosure dialog and test "Not now" (app stays usable, single-app "Open app settings" works). Then enable the service in Accessibility settings, start a run, and test the overlay + Stop button.
+4. Open "Junk files": observe the permission explanation and "Not now" button; grant access to review grouped items and the delete confirmation dialog.

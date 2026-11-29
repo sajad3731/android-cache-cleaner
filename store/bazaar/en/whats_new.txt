@@ -1,0 +1,5 @@
+• Initial release of Cache Cleaner on Cafe Bazaar
+• Scan and clear installed app caches without root or ADB
+• Find and selectively remove shared-storage junk files
+• Configurable minimum size threshold, skip list, periodic reminder, and local history
+• Light, dark, and pure black (OLED) themes

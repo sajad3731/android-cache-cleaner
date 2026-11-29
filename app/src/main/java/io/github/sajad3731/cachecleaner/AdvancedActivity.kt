@@ -1,7 +1,6 @@
 package io.github.sajad3731.cachecleaner
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -59,14 +58,17 @@ class AdvancedActivity : ThemedActivity() {
         setUpSchedule()
         skipAppsButton.setOnClickListener { chooseSkippedApps() }
         findViewById<MaterialButton>(R.id.privacyPolicyButton).setOnClickListener { showPrivacyPolicy() }
+        findViewById<MaterialButton>(R.id.storeListingButton).setOnClickListener { Store.openListing(this) }
         findViewById<MaterialButton>(R.id.clearHistoryButton).setOnClickListener {
             prefs.clearHistory()
             showHistory()
         }
         serviceButton.setOnClickListener {
-            if (!tryStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
-                serviceStatus.setText(R.string.settings_unavailable)
-            }
+            Store.showAccessibilityDisclosure(this, onTurnOn = {
+                if (!Store.tryStart(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
+                    serviceStatus.setText(R.string.settings_unavailable)
+                }
+            })
         }
     }
 
@@ -164,19 +166,35 @@ class AdvancedActivity : ThemedActivity() {
         group.addOnButtonCheckedListener { _, id, checked ->
             val schedule = options.firstOrNull { it.first == id }?.second
             if (!checked || schedule == null || schedule == prefs.schedule) return@addOnButtonCheckedListener
-            prefs.schedule = schedule
-            ReminderJobService.apply(this)
-            if (schedule == Schedule.OFF) ReminderJobService.cancel(this) else askForNotifications()
-            showReminderNote()
+            if (schedule != Schedule.OFF && needsNotificationPermission()) {
+                val previousId = options.first { it.second == prefs.schedule }.first
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.reminder_permission_title)
+                    .setMessage(R.string.reminder_permission_message)
+                    .setPositiveButton(R.string.allow) { _, _ ->
+                        applySchedule(schedule)
+                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    .setNegativeButton(R.string.not_now) { _, _ -> group.check(previousId) }
+                    .setOnCancelListener { group.check(previousId) }
+                    .show()
+                return@addOnButtonCheckedListener
+            }
+            applySchedule(schedule)
         }
     }
 
-    private fun askForNotifications() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (!granted) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    private fun applySchedule(schedule: Schedule) {
+        prefs.schedule = schedule
+        ReminderJobService.apply(this)
+        if (schedule == Schedule.OFF) ReminderJobService.cancel(this)
+        showReminderNote()
     }
+
+    private fun needsNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
 
     private fun chooseSkippedApps() {
         skipAppsButton.isEnabled = false
@@ -240,20 +258,10 @@ class AdvancedActivity : ThemedActivity() {
             .setMessage(R.string.privacy_policy_content)
             .setPositiveButton(R.string.close, null)
             .setNeutralButton(R.string.view_online_policy) { _, _ ->
-                if (!tryStart(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))))) {
+                if (!Store.tryStart(this, Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))))) {
                     Toast.makeText(this, R.string.privacy_link_unavailable, Toast.LENGTH_SHORT).show()
                 }
             }
             .show()
     }
-
-    private fun tryStart(intent: Intent): Boolean =
-        try {
-            startActivity(intent)
-            true
-        } catch (ignored: ActivityNotFoundException) {
-            false
-        } catch (ignored: SecurityException) {
-            false
-        }
 }

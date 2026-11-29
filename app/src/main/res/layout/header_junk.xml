@@ -58,6 +58,15 @@
             android:textAppearance="?attr/textAppearanceTitleMedium"
             app:iconGravity="textStart" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/junkDeclineButton"
+            style="@style/Widget.Material3Expressive.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/not_now"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/junkStatus"
             android:layout_width="match_parent"

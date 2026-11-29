@@ -1,0 +1,3 @@
+App type: Application
+Category: Tools (ابزارها)
+Pricing: Free (no in-app purchases)

@@ -1,0 +1,5 @@
+• Initial Google Play release of Cache Cleaner
+• Scan installed launcher apps and list cache sizes, largest first
+• One-tap Clean all powered by user-initiated Accessibility automation in Settings
+• Configurable minimum size filter (0–50 MB), skip list, and periodic reminder
+• Light, dark, and pure black (OLED) themes

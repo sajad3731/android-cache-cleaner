@@ -1,0 +1,10 @@
+# Cafe Bazaar does not have a separate manual tags/keywords field in the Pishkhan listing form; Bazaar search indexes content-based tags extracted from the title, descriptions, and visuals.
+# Reference keywords woven naturally into the descriptions:
+
+cache cleaner
+clear app cache
+junk files cleaner
+free up storage
+storage manager
+no root cache cleaner
+ad-free cleaner

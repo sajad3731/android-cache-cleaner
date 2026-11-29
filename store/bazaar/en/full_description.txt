@@ -1,0 +1,13 @@
+Free up storage by finding and clearing app caches and shared-storage junk files—no root, no ads, and no internet permission.
+
+Everything runs on your device (Android 8.0+). No data is collected or shared.
+
+Key features:
+• Scans installed apps and lists cache sizes, largest first
+• One-tap Clean all: opens each app's Storage page in Settings and presses Clear cache only while a user-started run is active, with a Stop button
+• Junk files: leftover folders of removed apps, APK installers, thumbnail caches, empty folders, and old downloads—you pick what to delete
+• Skip specific apps and set a minimum cache size (0–50 MB)
+• Optional daily or weekly reminder and local history
+• Light, dark, and pure black (OLED) themes
+
+App data like logins and downloads is never touched.

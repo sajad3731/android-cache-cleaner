@@ -1,0 +1,18 @@
+Cache Cleaner helps you see how much cache each installed app holds and clear it without root, ADB, ads, analytics, or an internet connection.
+
+Everything runs strictly on your device. Cache Cleaner has no internet permission and never collects or shares your personal data.
+
+Key features
+• Cache scan: Uses Android's StorageStatsManager to list installed launcher apps holding cache, sorted from largest to smallest with the total size.
+• One-tap Clean all: Opens each chosen app's Storage page in Android Settings and taps Clear cache for you—only during a run you start, behind a full-screen progress overlay with a Stop button. You can also tap Clear on any single app or open its Settings page manually.
+• Smart controls: Set a minimum cache threshold (0 to 50 MB, 1 MB by default) so tiny caches are skipped, and exclude specific apps by long-pressing any row or picking them in Advanced.
+• Optional cleaning reminder: Set a daily or weekly background check that sends a notification only when at least 50 MB of cache is ready to clean. Nothing is ever cleaned automatically in the background.
+• Cleanup history & themes: View a local log of freed space (clearable anytime) and choose Light, Dark, Pure black (OLED), or Android 12+ wallpaper colors.
+• English and Persian interface: Follows your device language with full right-to-left (RTL) support.
+
+Only app cache is cleared. Your logins, downloads, messages, and app data are never touched.
+
+Permissions explained
+• Usage access: Required by Android for StorageStatsManager to report app cache sizes. Cache Cleaner never reads your app usage history.
+• Accessibility service (optional, for one-tap Clean all): Standard Android apps cannot clear another app's cache directly. When you agree and turn on the service, Cache Cleaner uses the AccessibilityService API strictly to read Settings screen button labels and tap Clear cache on the Storage page of apps you chose to clean. It acts only on Android Settings screens while a user-initiated run is active and never collects, stores, or shares any screen content.
+• Notifications & Run at startup (optional): Used only if you enable the cleaning reminder, and to keep the schedule after a device restart.

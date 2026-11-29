@@ -1,7 +1,6 @@
 package io.github.sajad3731.cachecleaner
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -34,6 +33,7 @@ class JunkActivity : ThemedActivity() {
     private lateinit var status: TextView
     private lateinit var progress: LinearProgressIndicator
     private lateinit var button: MaterialButton
+    private lateinit var declineButton: MaterialButton
     private lateinit var scanner: JunkScanner
     private lateinit var adapter: JunkAdapter
 
@@ -69,6 +69,8 @@ class JunkActivity : ThemedActivity() {
         status = header.findViewById(R.id.junkStatus)
         progress = header.findViewById(R.id.junkProgress)
         button = header.findViewById(R.id.junkButton)
+        declineButton = header.findViewById(R.id.junkDeclineButton)
+        declineButton.setOnClickListener { finish() }
         adapter = JunkAdapter(header)
         list.adapter = adapter
     }
@@ -112,6 +114,7 @@ class JunkActivity : ThemedActivity() {
         summary.text = text
         progress.visibility = View.VISIBLE
         button.isEnabled = false
+        declineButton.visibility = View.GONE
     }
 
     private fun showNeedsAccess() {
@@ -119,16 +122,19 @@ class JunkActivity : ThemedActivity() {
         adapter.rebuild()
         size.visibility = View.GONE
         progress.visibility = View.GONE
-        summary.setText(R.string.junk_need_access)
+        val allFiles = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        summary.setText(if (allFiles) R.string.junk_need_access else R.string.junk_need_access_legacy)
         button.isEnabled = true
         button.icon = null
-        button.setText(R.string.junk_allow_access)
+        button.setText(if (allFiles) R.string.junk_allow_access else R.string.junk_allow_access_legacy)
         button.setOnClickListener { requestAccess() }
+        declineButton.visibility = View.VISIBLE
     }
 
     private fun showResult() {
         val scanned = result ?: return
         progress.visibility = View.GONE
+        declineButton.visibility = View.GONE
         adapter.rebuild()
         if (scanned.items.isEmpty()) {
             size.visibility = View.GONE
@@ -202,24 +208,15 @@ class JunkActivity : ThemedActivity() {
 
     private fun requestAccess() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val opened = tryStart(
+            val opened = Store.tryStart(
+                this,
                 Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", packageName, null))
-            ) || tryStart(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            ) || Store.tryStart(this, Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
             if (!opened) setStatus(getString(R.string.settings_unavailable))
         } else {
             storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
     }
-
-    private fun tryStart(intent: Intent): Boolean =
-        try {
-            startActivity(intent)
-            true
-        } catch (ignored: ActivityNotFoundException) {
-            false
-        } catch (ignored: SecurityException) {
-            false
-        }
 
     private fun groupTitle(group: JunkGroup): Int = when (group) {
         JunkGroup.LEFTOVERS -> R.string.junk_group_leftovers
