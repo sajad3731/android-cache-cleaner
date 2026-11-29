@@ -1,6 +1,13 @@
 # Cache Cleaner
 
-A free Android app that finds the cache of every installed app and clears it.
+A free, open-source Android app that finds the cache of every installed app and clears it.
+
+[![Build](https://github.com/sajad3731/android-cache-cleaner/actions/workflows/build.yml/badge.svg)](https://github.com/sajad3731/android-cache-cleaner/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+## Install
+
+Download the latest APK from [Releases](https://github.com/sajad3731/android-cache-cleaner/releases/latest) and open it on your phone (Android 8.0 or newer). On Android 13+, first allow **Restricted settings** for the app (see below).
 
 ## What it does
 
@@ -95,3 +102,11 @@ Build the Play bundle with:
 ```
 
 The bundle is written to `app/build/outputs/bundle/release/app-release.aab`. Without `keystore.properties` the bundle is built unsigned.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports with the phone model and Android version help most.
+
+## License
+
+[MIT](LICENSE) © 2026 Sajad Mahdian
