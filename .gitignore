@@ -9,3 +9,6 @@
 keystore.properties
 *.jks
 *.keystore
+
+# Internal task prompt
+PUBLISH_PROMPT.md
