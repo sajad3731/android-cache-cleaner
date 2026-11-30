@@ -62,6 +62,8 @@ The app targets Android 16 (API 36) and supports Android 8.0 (API 26) and newer.
 
 On Android 13 and newer, a sideloaded APK must first get **Allow restricted settings** (App info, ⋮) before its Accessibility service can be turned on.
 
+When you install the APK by hand, Google Play Protect may warn about or block it, because the app uses an Accessibility service together with Usage access, the installed apps list and All files access. All of them are used only for cleaning, as described in the [privacy policy](PRIVACY.md); the app has no `INTERNET` permission and sends nothing anywhere. If Play Protect blocks the install, install from Cafe Bazaar or Myket instead, or allow it in Play Protect settings.
+
 ## Privacy policy
 
 On first launch the app shows a disclosure dialog (installed-apps access, Usage access, later prompts) and reads nothing until you tap **Agree**; **Decline** closes the app. The policy is readable inside the app from the main toolbar menu and from Advanced.

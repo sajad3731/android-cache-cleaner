@@ -1,6 +1,1 @@
-• Cleaning works again for apps with translated names when the app language differs from the phone's
-• The total now shows only what Clean all will clean; skipped apps are listed last
-• New Apps to skip picker with search and icons
-• Clearer help to turn on one-tap cleaning, with an App info shortcut
-• Report names apps that still hold cache after cleaning
-• Persian layout and alignment fixes
+• Launcher icon now also ships as regular PNG images, so installers and scanners that cannot draw adaptive icons show the right icon
