@@ -78,30 +78,55 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Release build
 
-Release signing reads `keystore.properties` at the project root. It and any `*.jks` / `*.keystore` file are git-ignored; keep them and their passwords backed up outside the repo, since an upload key cannot be recovered.
+Release signing reads `keystore.properties` at the project root. It and any `*.jks` / `*.keystore` file are git-ignored. Without it, release builds are unsigned and Cafe Bazaar rejects them with "The package must not be signed with a debug key."
 
-Create an upload keystore once:
+Use one release key for both stores, and keep the keystore outside the repo. A lost key cannot be recovered, and the app can then never be updated.
+
+Create the keystore once:
 
 ```sh
-keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+mkdir -p ~/Documents/android-keys/cachecleaner
+keytool -genkeypair -v \
+  -keystore ~/Documents/android-keys/cachecleaner/cachecleaner-release.jks \
+  -alias release -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Then create `keystore.properties`:
+Then create `keystore.properties` in the project root (`storeFile` may be absolute, or relative to the project root):
 
 ```properties
-storeFile=upload.jks
+storeFile=/Users/you/Documents/android-keys/cachecleaner/cachecleaner-release.jks
 storePassword=...
-keyAlias=upload
+keyAlias=release
 keyPassword=...
 ```
 
-Build the Play bundle with:
+Build the signed Cafe Bazaar APK:
 
 ```sh
-./gradlew bundleRelease
+./gradlew assembleBazaarRelease
 ```
 
-The bundle is written to `app/build/outputs/bundle/release/app-release.aab`. Without `keystore.properties` the bundle is built unsigned.
+The APK is written to `app/build/outputs/apk/bazaar/release/app-bazaar-release.apk`. Check the signature with `apksigner verify --print-certs <apk>` from the Android SDK build-tools.
+
+Build the Play bundle:
+
+```sh
+./gradlew bundlePlayRelease
+```
+
+The bundle is written to `app/build/outputs/bundle/playRelease/app-play-release.aab`.
+
+Raise `versionCode` in `app/build.gradle.kts` before every upload.
+
+### Back up
+
+Keep these in at least two offline or encrypted places:
+
+- the `.jks` keystore
+- `keystore.properties` (store password, alias, key password)
+- for each release, the APK or AAB and `app/build/outputs/mapping/<flavor>Release/mapping.txt`
+
+On a new machine, copy the keystore and `keystore.properties` back and fix `storeFile`.
 
 ## Contributing
 
