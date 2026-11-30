@@ -1,5 +1,6 @@
-• Choose the app language in Advanced: System, English or Persian
-• First-launch privacy disclosure; the app reads nothing until you agree
-• Privacy policy readable inside the app
-• Scan and clear installed app caches without root or ADB
-• Find and selectively remove shared-storage junk files
+• Cleaning works again for apps with translated names when the app language differs from the phone's
+• The total now shows only what Clean all will clean; skipped apps are listed last
+• New Apps to skip picker with search and icons
+• Clearer help to turn on one-tap cleaning, with an App info shortcut
+• Report names apps that still hold cache after cleaning
+• Persian layout and alignment fixes
