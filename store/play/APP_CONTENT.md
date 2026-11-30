@@ -13,7 +13,7 @@ All items below live under **Policy and programs → App content** in Google Pla
 - **Does your app restrict access to any parts (login, paid subscription, special credentials)?**
   - Select: **All functionality in my app is available without any access restrictions**
 - **Note (if asked / for reviewers)**:
-  > No account or sign-in exists. To test cache scanning, grant Usage access when prompted on the main screen. To test one-tap Clean all, tap Clean all, read the prominent disclosure, tap "Agree and turn on", and enable Cache Cleaner in Android Accessibility settings.
+  > No account or sign-in exists. On first launch a disclosure dialog appears; tap "Agree" to continue ("Decline" closes the app). To test cache scanning, grant Usage access when prompted on the main screen. To test one-tap Clean all, tap Clean all, read the prominent disclosure, tap "Agree and turn on", and enable Cache Cleaner in Android Accessibility settings.
 
 ---
 

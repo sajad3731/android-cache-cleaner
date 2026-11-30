@@ -55,6 +55,11 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(KEY_DYNAMIC_COLOR, true)
         set(value) = prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, value).apply()
 
+    /** The user tapped Agree on the first-launch data disclosure. */
+    var privacyAccepted: Boolean
+        get() = prefs.getBoolean(KEY_PRIVACY_ACCEPTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_PRIVACY_ACCEPTED, value).apply()
+
     fun toggleExcluded(packageName: String): Boolean {
         val now = excluded.toMutableSet()
         val added = now.add(packageName)
@@ -113,5 +118,6 @@ class Prefs(context: Context) {
         private const val KEY_THEME = "theme"
         private const val KEY_PURE_BLACK = "pure_black"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_PRIVACY_ACCEPTED = "privacy_accepted"
     }
 }

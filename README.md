@@ -64,6 +64,8 @@ On Android 13 and newer, a sideloaded APK must first get **Allow restricted sett
 
 ## Privacy policy
 
+On first launch the app shows a disclosure dialog (installed-apps access, Usage access, later prompts) and reads nothing until you tap **Agree**; **Decline** closes the app. The policy is readable inside the app from the main toolbar menu and from Advanced.
+
 The [privacy policy](PRIVACY.md) is also available at [https://github.com/sajad3731/android-cache-cleaner/blob/main/PRIVACY.md](https://github.com/sajad3731/android-cache-cleaner/blob/main/PRIVACY.md). Enter this public URL in the Play Console and complete the Data safety section based on the exact version submitted.
 
 ## Build and run

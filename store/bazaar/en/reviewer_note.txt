@@ -18,7 +18,7 @@ Used only in the optional Junk files section to find leftover folders, APK files
 Optional, used only if the user enables the daily or weekly reminder in Advanced (with an explanation dialog before the Android 13+ notification prompt). It checks total cache and notifies when at least 50 MB is available; tapping opens the app. It never cleans in the background.
 
 How a reviewer can test:
-1. Launch the app: observe the Usage access explanation card; verify Junk files and Advanced still open cleanly before granting it.
+1. Launch the app: observe the first-launch disclosure dialog (installed-apps access, Usage access, link to the in-app privacy policy; only "Agree" continues, "Decline" closes the app). The privacy policy is also in the main toolbar overflow menu and in Advanced. Then observe the Usage access explanation card; verify Junk files and Advanced still open cleanly before granting it.
 2. Tap "Allow usage access" and grant it: the main list shows apps sorted by cache size.
 3. Tap "Clean all" (or "Turn on" in Advanced): observe the Accessibility disclosure dialog and test "Not now" (app stays usable, single-app "Open app settings" works). Then enable the service in Accessibility settings, start a run, and test the overlay + Stop button.
 4. Open "Junk files": observe the permission explanation and "Not now" button; grant access to review grouped items and the delete confirmation dialog.

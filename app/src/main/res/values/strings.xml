@@ -148,4 +148,9 @@
     <string name="junk_group_empty_summary">Folders with no files in them.</string>
     <string name="junk_group_downloads">Old large downloads</string>
     <string name="junk_group_downloads_summary">Files in Download of at least %1$s, unchanged for %2$d days. Check them before deleting.</string>
+    <string name="consent_title">Before you start</string>
+    <string name="consent_message">Cache Cleaner works only on your device and has no internet access. To work, it will:\n\n• Read the list of your installed apps (names, icons, sizes) to show each app\'s cache and let you skip apps.\n• Ask for Usage access so Android can report cache sizes. App usage history is never read.\n• Ask separately, later, for Accessibility, All files access (Junk files) and notifications, each with its own explanation.\n\nNothing is collected, sold, or shared with anyone. Tap Agree to continue; Decline closes the app.</string>
+    <string name="consent_agree">Agree</string>
+    <string name="consent_decline">Decline</string>
+    <string name="consent_read_policy">Privacy policy</string>
 </resources>

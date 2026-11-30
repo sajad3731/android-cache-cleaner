@@ -57,7 +57,7 @@ class AdvancedActivity : ThemedActivity() {
         setUpMinSize()
         setUpSchedule()
         skipAppsButton.setOnClickListener { chooseSkippedApps() }
-        findViewById<MaterialButton>(R.id.privacyPolicyButton).setOnClickListener { showPrivacyPolicy() }
+        findViewById<MaterialButton>(R.id.privacyPolicyButton).setOnClickListener { Store.showPrivacyPolicy(this) }
         findViewById<MaterialButton>(R.id.storeListingButton).setOnClickListener { Store.openListing(this) }
         findViewById<MaterialButton>(R.id.clearHistoryButton).setOnClickListener {
             prefs.clearHistory()
@@ -250,18 +250,5 @@ class AdvancedActivity : ThemedActivity() {
         if (entry.outcome == Outcome.STOPPED) parts += getString(R.string.history_stopped)
         if (entry.fromReminder) parts += getString(R.string.history_from_reminder)
         return parts.joinToString(" · ")
-    }
-
-    private fun showPrivacyPolicy() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.privacy_policy_title)
-            .setMessage(R.string.privacy_policy_content)
-            .setPositiveButton(R.string.close, null)
-            .setNeutralButton(R.string.view_online_policy) { _, _ ->
-                if (!Store.tryStart(this, Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_policy_url))))) {
-                    Toast.makeText(this, R.string.privacy_link_unavailable, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
     }
 }

@@ -55,8 +55,11 @@ class MainActivity : ThemedActivity() {
         prefs = Prefs(this)
 
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
-            if (item.itemId != R.id.action_advanced) return@setOnMenuItemClickListener false
-            openAdvanced()
+            when (item.itemId) {
+                R.id.action_advanced -> openAdvanced()
+                R.id.action_privacy -> Store.showPrivacyPolicy(this)
+                else -> return@setOnMenuItemClickListener false
+            }
             true
         }
 
@@ -160,6 +163,11 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun refresh() {
+        // Nothing is read before the user agrees to the disclosure.
+        if (!prefs.privacyAccepted) {
+            showConsent()
+            return
+        }
         if (!scanner.hasUsageAccess()) {
             showNeedsUsageAccess()
             return
@@ -182,6 +190,25 @@ class MainActivity : ThemedActivity() {
                 if (!isFinishing && !isDestroyed) showResult(result)
             }
         }
+    }
+
+    private var consentShowing = false
+
+    private fun showConsent() {
+        if (consentShowing) return
+        consentShowing = true
+        Store.showPrivacyConsent(
+            context = this,
+            onAccept = {
+                consentShowing = false
+                prefs.privacyAccepted = true
+                refresh()
+            },
+            onDecline = {
+                consentShowing = false
+                finishAndRemoveTask()
+            },
+        )
     }
 
     private fun showBusy(text: String) {
