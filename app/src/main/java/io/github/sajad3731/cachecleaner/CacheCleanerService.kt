@@ -2,6 +2,7 @@ package io.github.sajad3731.cachecleaner
 
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
+import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -14,7 +15,9 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.PixelFormat
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
@@ -64,6 +67,8 @@ class CacheCleanerService : AccessibilityService() {
     private val retried = HashSet<String>()
     private val failedLabels = ArrayList<String>()
     private var current: CleanTarget? = null
+    /** The current app's name as this app shows it and as Settings shows it, in the phone's language. */
+    private var currentLabels: Set<String> = emptySet()
     private var step = Step.IDLE
     private var stepStartedAt = 0L
     private var appStartedAt = 0L
@@ -114,6 +119,8 @@ class CacheCleanerService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         // Turned off, or suspended by another automation, mid-run: leave Settings for the app.
         finish(stopped = true)
+        // The service is going away: its delayed overlay removal would never run.
+        hideOverlay()
         instance = null
         return super.onUnbind(intent)
     }
@@ -211,6 +218,7 @@ class CacheCleanerService : AccessibilityService() {
             return
         }
         current = target
+        currentLabels = setOfNotNull(target.label, systemLabel(target.packageName))
         appStartedAt = SystemClock.uptimeMillis()
         updateOverlay(target)
         // Straight to the Storage page where Settings offers it (Samsung, AOSP 11+); a second
@@ -276,7 +284,7 @@ class CacheCleanerService : AccessibilityService() {
         if (!windowReady && now - stepStartedAt >= WINDOW_FALLBACK_MS) windowReady = true
         val root = settingsRoot()
         // A header naming this app proves the new page is up; no need to wait for the event.
-        if (!windowReady && root != null && headerMatches(root, target)) windowReady = true
+        if (!windowReady && root != null && headerMatches(root)) windowReady = true
         if (root != null && windowReady) {
             when (step) {
                 Step.APP_INFO -> onAppInfo(root, target)
@@ -290,7 +298,7 @@ class CacheCleanerService : AccessibilityService() {
     }
 
     private fun onAppInfo(root: AccessibilityNodeInfo, target: CleanTarget) {
-        if (!showsApp(root, target)) return
+        if (!showsApp(root)) return
         // A few Settings versions put Clear cache right on App info.
         if (findClearCacheButton(root) != null) {
             onStorage(root, target)
@@ -314,7 +322,7 @@ class CacheCleanerService : AccessibilityService() {
     }
 
     private fun onStorage(root: AccessibilityNodeInfo, target: CleanTarget) {
-        if (!showsApp(root, target)) return
+        if (!showsApp(root)) return
         val button = findClearCacheButton(root) ?: return
         if (!button.isEnabled) {
             // Grey from the start: either the sizes are still loading or the cache is empty.
@@ -381,17 +389,51 @@ class CacheCleanerService : AccessibilityService() {
      * Settings shows the app's name in a header on both pages. Checking it keeps a page left
      * over from the previous app from being acted on. Pages without that header pass.
      */
-    private fun showsApp(root: AccessibilityNodeInfo, target: CleanTarget): Boolean {
+    private fun showsApp(root: AccessibilityNodeInfo): Boolean {
         val header = header(root) ?: return true
-        return sameLabel(header.text, target.label)
+        return sameLabel(header.text)
     }
 
-    private fun headerMatches(root: AccessibilityNodeInfo, target: CleanTarget): Boolean =
-        header(root)?.let { sameLabel(it.text, target.label) } == true
+    private fun headerMatches(root: AccessibilityNodeInfo): Boolean =
+        header(root)?.let { sameLabel(it.text) } == true
 
     /** Labels compared without direction marks and odd spaces, which RTL Settings may add. */
-    private fun sameLabel(shown: CharSequence?, label: String): Boolean =
-        shown != null && normalizeLabel(shown) == normalizeLabel(label)
+    private fun sameLabel(shown: CharSequence?): Boolean =
+        shown != null && currentLabels.any { normalizeLabel(shown) == normalizeLabel(it) }
+
+    /**
+     * The phone's languages, which Settings shows. From Android 13 a language picked inside this
+     * app applies to the whole process, Resources.getSystem() included, so only LocaleManager
+     * still knows the phone's own.
+     */
+    private fun phoneLocales(): LocaleList =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getSystemService(LocaleManager::class.java).systemLocales
+        } else {
+            Resources.getSystem().configuration.locales
+        }
+
+    /**
+     * The app's name in the phone's language, as Settings shows it. The label the main screen
+     * passes follows this app's own language, which the user may have set to another one.
+     */
+    private fun systemLabel(pkg: String): String? = try {
+        val info = packageManager.getApplicationInfo(pkg, 0)
+        if (info.labelRes == 0) {
+            info.nonLocalizedLabel?.toString()
+        } else {
+            val config = Configuration(resources.configuration)
+            config.setLocales(phoneLocales())
+            createPackageContext(pkg, 0).createConfigurationContext(config).resources
+                .getString(info.labelRes).trim()
+        }
+    } catch (ignored: PackageManager.NameNotFoundException) {
+        null
+    } catch (ignored: Resources.NotFoundException) {
+        null
+    } catch (ignored: SecurityException) {
+        null
+    }
 
     private fun normalizeLabel(text: CharSequence): String =
         text.toString().replace(BIDI_MARKS, "").replace(SPACES, " ").trim()
@@ -528,7 +570,7 @@ class CacheCleanerService : AccessibilityService() {
             // Settings shows the phone's language, which can differ from the app's own choice.
             val resources = try {
                 val config = Configuration(this.resources.configuration)
-                config.setLocales(Resources.getSystem().configuration.locales)
+                config.setLocales(phoneLocales())
                 createPackageContext(pkg, 0).createConfigurationContext(config).resources
             } catch (ignored: PackageManager.NameNotFoundException) {
                 return@flatMap emptyList()
@@ -601,7 +643,6 @@ class CacheCleanerService : AccessibilityService() {
         retryQueue.clear()
         runCatching { unregisterReceiver(screenState) }
         paused = false
-        hideOverlay()
         if (debuggable) {
             Log.d(TAG, "run: $cleaned cleaned of $total in ${SystemClock.uptimeMillis() - runStartedAt} ms")
         }
@@ -616,6 +657,9 @@ class CacheCleanerService : AccessibilityService() {
                 .putExtra(EXTRA_STOPPED, stopped)
                 .putExtra(EXTRA_NOT_REACHED, notReached)
         )
+        // Removed only once the app is in front: removed first, Settings flashed in between.
+        // A new run started meanwhile keeps the overlay it reuses.
+        handler.postDelayed({ if (!isRunning) hideOverlay() }, OVERLAY_HIDE_DELAY_MS)
     }
 
     companion object {
@@ -625,6 +669,8 @@ class CacheCleanerService : AccessibilityService() {
         const val EXTRA_NOT_REACHED = "not_reached"
 
         private const val TAG = "CacheCleaner"
+        /** How long the overlay stays after the run, while the app comes back to the front. */
+        private const val OVERLAY_HIDE_DELAY_MS = 400L
         private const val DEFAULT_SETTINGS_PACKAGE = "com.android.settings"
         private const val XIAOMI_SECURITY_CENTER = "com.miui.securitycenter"
 
