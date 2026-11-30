@@ -5,4 +5,6 @@
     <dimen name="list_corner_inner">6dp</dimen>
     <!-- Space between segmented blocks. -->
     <dimen name="group_gap">12dp</dimen>
+    <!-- Space under the large app bar title. Persian script reaches further below the line. -->
+    <dimen name="title_content_gap">4dp</dimen>
 </resources>

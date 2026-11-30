@@ -35,6 +35,7 @@
 
             <TextView
                 android:id="@+id/fileName"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
@@ -44,6 +45,7 @@
 
             <TextView
                 android:id="@+id/filePath"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"

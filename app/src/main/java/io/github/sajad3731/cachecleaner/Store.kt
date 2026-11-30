@@ -1,9 +1,15 @@
 package io.github.sajad3731.cachecleaner
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -11,6 +17,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /** Store links and shared system-settings helpers across activities. */
 object Store {
     private const val BAZAAR_PACKAGE = "com.farsitel.bazaar"
+    private const val EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key"
+    private const val EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args"
 
     val hasJunkCleaner: Boolean get() = BuildConfig.STORE != "play"
 
@@ -28,23 +36,49 @@ object Store {
         }
     }
 
-    fun showAccessibilityDisclosure(
-        context: Context,
-        onTurnOn: () -> Unit,
-        fallbackPackage: String? = null,
-        onOpenAppSettings: ((String) -> Unit)? = null,
-    ) {
+    /**
+     * The Accessibility disclosure, then Accessibility settings. From Android 13, Android may
+     * block the switch for an app it calls sideloaded until "Allow restricted settings" is
+     * picked from the app's own App info page, so the dialog also leads there.
+     * [onUnavailable] runs when Settings refused to open.
+     */
+    fun showAccessibilityDisclosure(context: Context, onUnavailable: () -> Unit) {
+        val body = LayoutInflater.from(context).inflate(R.layout.dialog_accessibility, null)
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.enable_title)
-            .setMessage(R.string.enable_message)
-            .setPositiveButton(R.string.enable_turn_on) { _, _ -> onTurnOn() }
-            .setNegativeButton(R.string.not_now, null)
-        if (fallbackPackage != null && onOpenAppSettings != null) {
-            dialog.setNeutralButton(R.string.open_app_settings) { _, _ ->
-                onOpenAppSettings(fallbackPackage)
+            .setView(body)
+            .setPositiveButton(R.string.enable_turn_on) { _, _ ->
+                if (!openAccessibilitySettings(context)) onUnavailable()
             }
+            .setNegativeButton(R.string.not_now, null)
+            .show()
+        val appInfo = body.findViewById<View>(R.id.disclosureAppInfo)
+        // Restricted settings exist from Android 13, and Play installs are never restricted.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && BuildConfig.STORE != "play") {
+            appInfo.setOnClickListener {
+                dialog.dismiss()
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                )
+                if (!tryStart(context, intent)) onUnavailable()
+            }
+        } else {
+            appInfo.visibility = View.GONE
         }
-        dialog.show()
+    }
+
+    /**
+     * The per-service details page is reserved for system apps, so this opens the list. The
+     * fragment arguments make AOSP-based Settings scroll to and highlight this app's row;
+     * Settings that do not know them just ignore them.
+     */
+    private fun openAccessibilitySettings(context: Context): Boolean {
+        val service = ComponentName(context, CacheCleanerService::class.java).flattenToString()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            .putExtra(EXTRA_FRAGMENT_ARG_KEY, service)
+            .putExtra(EXTRA_SHOW_FRAGMENT_ARGS, Bundle().apply { putString(EXTRA_FRAGMENT_ARG_KEY, service) })
+        return tryStart(context, intent)
     }
 
     /** The full policy, inside the app. Closing it leaves the screen underneath untouched. */

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
@@ -21,6 +22,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 class MainActivity : ThemedActivity() {
+    private lateinit var cardLabel: TextView
     private lateinit var totalSize: TextView
     private lateinit var summary: TextView
     private lateinit var status: TextView
@@ -47,6 +49,8 @@ class MainActivity : ThemedActivity() {
     private var pendingReport: CleanReport? = null
     // 1 when Clean all also emptied this app's own cache, which the service does not count.
     private var selfCleaned = 0
+    // Packages the last cleaning went through, to name the ones that still hold cache after it.
+    private var cleanedTargets = ArrayList<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +71,7 @@ class MainActivity : ThemedActivity() {
         // Before inflating the header: RecyclerView needs it to make the header's layout params.
         list.layoutManager = LinearLayoutManager(this)
         val header = LayoutInflater.from(this).inflate(R.layout.header_summary, list, false)
+        cardLabel = header.findViewById(R.id.cardLabel)
         totalSize = header.findViewById(R.id.totalSize)
         summary = header.findViewById(R.id.summary)
         status = header.findViewById(R.id.status)
@@ -96,6 +101,7 @@ class MainActivity : ThemedActivity() {
         outState.putBoolean(STATE_FROM_REMINDER, cleanFromReminder)
         outState.putLong(STATE_BYTES_BEFORE, bytesBeforeClean)
         outState.putInt(STATE_SELF_CLEANED, selfCleaned)
+        outState.putStringArrayList(STATE_CLEANED_TARGETS, cleanedTargets)
         pendingReport?.let { report ->
             outState.putInt(CacheCleanerService.EXTRA_CLEANED, report.cleaned)
             outState.putStringArrayList(CacheCleanerService.EXTRA_FAILED_NAMES, ArrayList(report.failedNames))
@@ -109,6 +115,7 @@ class MainActivity : ThemedActivity() {
         cleanFromReminder = state.getBoolean(STATE_FROM_REMINDER)
         bytesBeforeClean = state.getLong(STATE_BYTES_BEFORE, -1L)
         selfCleaned = state.getInt(STATE_SELF_CLEANED)
+        cleanedTargets = state.getStringArrayList(STATE_CLEANED_TARGETS) ?: ArrayList()
         pendingReport = readReport(state)
     }
 
@@ -212,6 +219,7 @@ class MainActivity : ThemedActivity() {
     }
 
     private fun showBusy(text: String) {
+        cardLabel.visibility = View.GONE
         totalSize.text = ""
         totalSize.visibility = View.GONE
         summary.text = text
@@ -223,6 +231,7 @@ class MainActivity : ThemedActivity() {
         resultShown = false
         adapter.submit(emptyList(), emptySet())
         scanProgress.visibility = View.GONE
+        cardLabel.visibility = View.GONE
         totalSize.visibility = View.GONE
         summary.setText(R.string.need_usage_access)
         listTitle.visibility = View.GONE
@@ -237,36 +246,56 @@ class MainActivity : ThemedActivity() {
         resultShown = true
         scanProgress.visibility = View.GONE
         showReport(result)
+        val hasApps = showList()
+        if (hasApps && autoCleanAfterScan) {
+            autoCleanAfterScan = false
+            cleanAll()
+        }
+    }
+
+    /**
+     * The header and the list for [lastResult] and the current skip list. The total counts only
+     * what Clean all clears, so skipping an app lowers it. Returns false when no app is listed.
+     */
+    private fun showList(): Boolean {
         // Caches under the size limit are left out: Clean all skips them, so the list does too.
         val shown = shownApps()
-        val hidden = result.apps.size - shown.size
+        val skipped = prefs.excluded
+        val hidden = lastResult.apps.size - shown.size
         val limit = getString(R.string.min_size_mb, (prefs.minCleanBytes / Prefs.MB).toInt())
-        adapter.submit(shown, prefs.excluded)
+        adapter.submit(shown, skipped)
         primaryButton.isEnabled = true
         listTitle.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
         if (shown.isEmpty()) {
+            cardLabel.visibility = View.GONE
             totalSize.visibility = View.GONE
             if (hidden > 0) summary.text = getString(R.string.nothing_over_limit, limit) else summary.setText(R.string.nothing_found)
             primaryButton.setText(R.string.rescan)
             primaryButton.icon = null
             primaryButton.setOnClickListener { setStatus(null); refresh() }
-            return
+            return false
         }
+        val (skippedApps, cleanable) = shown.partition { it.packageName in skipped }
+        cardLabel.visibility = View.VISIBLE
         totalSize.visibility = View.VISIBLE
-        totalSize.text = Formatter.formatFileSize(this, shown.sumOf { it.cacheBytes })
-        val found = resources.getQuantityString(R.plurals.scan_summary, shown.size, shown.size)
-        summary.text = if (hidden > 0) {
-            found + " " + resources.getQuantityString(R.plurals.scan_hidden, hidden, hidden, limit)
-        } else {
-            found
+        totalSize.text = Formatter.formatFileSize(this, cleanable.sumOf { it.cacheBytes })
+        val parts = mutableListOf(
+            if (cleanable.isEmpty()) {
+                getString(R.string.all_listed_skipped)
+            } else {
+                resources.getQuantityString(R.plurals.scan_summary, cleanable.size, cleanable.size)
+            }
+        )
+        if (skippedApps.isNotEmpty()) {
+            val size = Formatter.formatFileSize(this, skippedApps.sumOf { it.cacheBytes })
+            parts += resources.getQuantityString(R.plurals.scan_skipped, skippedApps.size, skippedApps.size, size)
         }
+        if (hidden > 0) parts += resources.getQuantityString(R.plurals.scan_hidden, hidden, hidden, limit)
+        summary.text = parts.joinToString(" ")
         primaryButton.setText(R.string.clean_all)
         primaryButton.setIconResource(R.drawable.ic_delete_sweep)
         primaryButton.setOnClickListener { cleanFromReminder = false; cleanAll() }
-        if (autoCleanAfterScan) {
-            autoCleanAfterScan = false
-            cleanAll()
-        }
+        return true
     }
 
     private fun showReport(result: ScanResult) {
@@ -306,13 +335,32 @@ class MainActivity : ThemedActivity() {
             text.append(' ').append(resources.getQuantityString(R.plurals.report_not_reached, report.notReached, report.notReached))
         }
         if (report.stopped) text.append(' ').append(getString(R.string.report_stopped))
+        // Open or running apps keep cache in use, or write it again as soon as it is cleared.
+        // Without a word on it, the cache still found after Clean all reads as a failed run.
+        val minBytes = prefs.minCleanBytes
+        val refilled = result.apps.filter {
+            it.packageName in cleanedTargets && it.label !in failed && it.cacheBytes >= minBytes
+        }
+        if (refilled.isNotEmpty()) {
+            val first = refilled.take(MAX_NAMES).joinToString(getString(R.string.list_separator)) { it.label }
+            val more = refilled.size - MAX_NAMES
+            val names = if (more > 0) resources.getQuantityString(R.plurals.names_and_more, more, first, more) else first
+            text.append(' ').append(resources.getQuantityString(R.plurals.report_refilled, refilled.size, refilled.size, names))
+        }
+        cleanedTargets = ArrayList()
         setStatus(text)
     }
 
-    /** Apps at or above the size limit; this app's own row too, when it holds that much. */
+    /**
+     * Apps at or above the size limit, skipped apps last; this app's own row too, when it holds
+     * that much.
+     */
     private fun shownApps(): List<AppCache> {
         val minBytes = prefs.minCleanBytes
-        return lastResult.apps.filter { it.cacheBytes >= minBytes }
+        val skipped = prefs.excluded
+        val (skippedApps, cleanable) = lastResult.apps.filter { it.cacheBytes >= minBytes }
+            .partition { it.packageName in skipped }
+        return cleanable + skippedApps
     }
 
     private fun cleanAll() {
@@ -330,24 +378,25 @@ class MainActivity : ThemedActivity() {
             return
         }
         cleanFromReminder = false
-        startCleaning(listOf(CleanTarget(app.packageName, app.label)), includeSelf = false, fallback = app)
+        startCleaning(listOf(CleanTarget(app.packageName, app.label)), includeSelf = false)
     }
 
     private fun toggleSkipped(app: AppCache) {
         val skipped = prefs.toggleExcluded(app.packageName)
         setStatus(getString(if (skipped) R.string.skip_added else R.string.skip_removed, app.label))
-        adapter.submit(shownApps(), prefs.excluded)
+        showList()
     }
 
-    private fun startCleaning(targets: List<CleanTarget>, includeSelf: Boolean, fallback: AppCache? = null) {
+    private fun startCleaning(targets: List<CleanTarget>, includeSelf: Boolean) {
         val service = CacheCleanerService.instance
         if (service == null) {
             // Turned on but not bound yet, as right after the app was updated or restarted.
-            if (CacheCleanerService.isEnabled(this)) setStatus(R.string.service_starting) else showEnableDialog(fallback)
+            if (CacheCleanerService.isEnabled(this)) setStatus(R.string.service_starting) else showEnableDialog()
             return
         }
         bytesBeforeClean = lastResult.totalBytes
         setStatus(null)
+        cleanedTargets = targets.mapTo(ArrayList()) { it.packageName }
         selfCleaned = 0
         if (includeSelf) {
             if (lastResult.apps.any { it.packageName == packageName }) selfCleaned = 1
@@ -369,20 +418,8 @@ class MainActivity : ThemedActivity() {
         }
     }
 
-    private fun showEnableDialog(fallback: AppCache?) {
-        Store.showAccessibilityDisclosure(
-            context = this,
-            onTurnOn = ::openAccessibilitySettings,
-            fallbackPackage = fallback?.packageName,
-            onOpenAppSettings = ::openAppDetails,
-        )
-    }
-
-    private fun openAccessibilitySettings() {
-        // The per-service details page is reserved for system apps, so open the list.
-        if (!Store.tryStart(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
-            setStatus(R.string.settings_unavailable)
-        }
+    private fun showEnableDialog() {
+        Store.showAccessibilityDisclosure(this) { setStatus(R.string.settings_unavailable) }
     }
 
     private fun openUsageAccessSettings() {
@@ -455,6 +492,16 @@ class MainActivity : ThemedActivity() {
                     toggleSkipped(app)
                     true
                 }
+                // Long-press is hard to find with a screen reader; offer the same as a named action.
+                (card.getTag(R.id.skipActionId) as? Int)?.let { ViewCompat.removeAccessibilityAction(card, it) }
+                val actionId = ViewCompat.addAccessibilityAction(
+                    card,
+                    getString(if (isSkipped) R.string.include_action else R.string.skip_action),
+                ) { _, _ ->
+                    toggleSkipped(app)
+                    true
+                }
+                card.setTag(R.id.skipActionId, actionId)
             }
         }
     }
@@ -474,6 +521,9 @@ class MainActivity : ThemedActivity() {
         private const val STATE_FROM_REMINDER = "from_reminder"
         private const val STATE_BYTES_BEFORE = "bytes_before"
         private const val STATE_SELF_CLEANED = "self_cleaned"
+        private const val STATE_CLEANED_TARGETS = "cleaned_targets"
+        /** App names listed in one report line before "and N more". */
+        private const val MAX_NAMES = 3
 
         private const val TYPE_HEADER = 0
         private const val TYPE_APP = 1

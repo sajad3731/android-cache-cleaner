@@ -28,6 +28,7 @@ import java.util.concurrent.Executors
 
 /** Junk files on shared storage, by group, with sizes; the user picks what to delete. */
 class JunkActivity : ThemedActivity() {
+    private lateinit var label: TextView
     private lateinit var size: TextView
     private lateinit var summary: TextView
     private lateinit var status: TextView
@@ -64,6 +65,7 @@ class JunkActivity : ThemedActivity() {
         val list = findViewById<RecyclerView>(R.id.junkList)
         list.layoutManager = LinearLayoutManager(this)
         val header = LayoutInflater.from(this).inflate(R.layout.header_junk, list, false)
+        label = header.findViewById(R.id.junkLabel)
         size = header.findViewById(R.id.junkSize)
         summary = header.findViewById(R.id.junkSummary)
         status = header.findViewById(R.id.junkStatus)
@@ -110,6 +112,7 @@ class JunkActivity : ThemedActivity() {
     }
 
     private fun showBusy(text: String) {
+        label.visibility = View.GONE
         size.visibility = View.GONE
         summary.text = text
         progress.visibility = View.VISIBLE
@@ -120,6 +123,7 @@ class JunkActivity : ThemedActivity() {
     private fun showNeedsAccess() {
         result = null
         adapter.rebuild()
+        label.visibility = View.GONE
         size.visibility = View.GONE
         progress.visibility = View.GONE
         val allFiles = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
@@ -137,6 +141,7 @@ class JunkActivity : ThemedActivity() {
         declineButton.visibility = View.GONE
         adapter.rebuild()
         if (scanned.items.isEmpty()) {
+            label.visibility = View.GONE
             size.visibility = View.GONE
             summary.setText(R.string.junk_nothing_found)
             button.isEnabled = true
@@ -155,6 +160,7 @@ class JunkActivity : ThemedActivity() {
     private fun showSelection() {
         val scanned = result ?: return
         val chosen = scanned.items.filter { it.key in selected }
+        label.visibility = View.VISIBLE
         size.visibility = View.VISIBLE
         size.text = Formatter.formatFileSize(this, chosen.sumOf { it.bytes })
         summary.text = getString(
@@ -340,7 +346,7 @@ class JunkActivity : ThemedActivity() {
                 card.shapeAppearanceModel = shapes.of(first = false, last = row.last)
                 name.text = item.file.name
                 path.text = scanner.relativePath(item.file.parentFile ?: item.file).ifEmpty { "/" }
-                size.text = if (item.bytes > 0) Formatter.formatShortFileSize(this@JunkActivity, item.bytes) else ""
+                size.text = if (item.bytes > 0) Formatter.formatFileSize(this@JunkActivity, item.bytes) else ""
                 check.setOnCheckedChangeListener(null)
                 check.isChecked = item.key in selected
                 check.contentDescription = getString(R.string.junk_select_item, item.file.name)

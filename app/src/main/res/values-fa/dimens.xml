@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Persian glyphs reach below the line and touched the first card. -->
+    <dimen name="title_content_gap">16dp</dimen>
+</resources>

@@ -1,12 +1,10 @@
 package io.github.sajad3731.cachecleaner
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.view.View
@@ -66,12 +64,9 @@ class AdvancedActivity : ThemedActivity() {
             showHistory()
         }
         serviceButton.setOnClickListener {
-            Store.showAccessibilityDisclosure(this, onTurnOn = {
-                if (!Store.tryStart(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
-                    serviceStatus.setText(R.string.settings_unavailable)
-                }
-            })
+            Store.showAccessibilityDisclosure(this) { serviceStatus.setText(R.string.settings_unavailable) }
         }
+        findViewById<TextView>(R.id.versionText).text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
     }
 
     override fun onResume() {
@@ -215,30 +210,19 @@ class AdvancedActivity : ThemedActivity() {
 
     private fun chooseSkippedApps() {
         skipAppsButton.isEnabled = false
+        val skipped = prefs.excluded
         io.execute {
-            val apps = CacheScanner(this).appLabels()
+            // Labels and icons of every app take a moment, so they load off the main thread.
+            val apps = CacheScanner(this).skipCandidates(skipped)
             runOnUiThread {
                 skipAppsButton.isEnabled = true
-                if (!isFinishing && !isDestroyed) showSkipDialog(apps)
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                SkipAppsDialog.show(this, apps, skipped) { chosen ->
+                    prefs.excluded = chosen
+                    showSkipped()
+                }
             }
         }
-    }
-
-    private fun showSkipDialog(apps: List<Pair<String, String>>) {
-        val chosen = prefs.excluded.toMutableSet()
-        val labels = apps.map { it.second }.toTypedArray()
-        val checked = apps.map { it.first in chosen }.toBooleanArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.skip_dialog_title)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
-                if (isChecked) chosen.add(apps[which].first) else chosen.remove(apps[which].first)
-            }
-            .setPositiveButton(R.string.save) { _, _ ->
-                prefs.excluded = chosen
-                showSkipped()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
     }
 
     private fun showHistory() {

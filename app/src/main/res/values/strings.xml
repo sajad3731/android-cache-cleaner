@@ -11,10 +11,10 @@
     <string name="clear_app_description">Clear the cache of %1$s</string>
     <string name="report_stopped">Stopped before the end.</string>
     <string name="enable_title">Turn on one-tap cleaning</string>
-    <string name="enable_message">Android lets no app clear another app\'s cache directly. Cache Cleaner can do it for you by opening each app\'s Storage page in Settings and pressing Clear cache, as you would.\n\nTo do this, the Accessibility service reads only Settings screen labels to find Storage and Clear cache, and acts only while a cleaning you started is running. It never reads other apps and never collects, stores, or shares any data.\n\nIf you choose Not now, you can still view cache sizes, open each app\'s Settings page yourself, and use Junk files.\n\nIn the next screen, open Cache Cleaner and turn it on. If Android says the setting is restricted, open App info for Cache Cleaner, tap ⋮, then Allow restricted settings.</string>
+    <string name="enable_message">Android lets no app clear another app\'s cache directly. Cache Cleaner can do it for you by opening each app\'s Storage page in Settings and pressing Clear cache, as you would.\n\nTo do this, the Accessibility service reads only Settings screen labels to find Storage and Clear cache, and acts only while a cleaning you started is running. It never reads other apps and never collects, stores, or shares any data.\n\nIf you choose Not now, you can still view cache sizes, open each app\'s Settings page yourself, and use Junk files.\n\nIn the next screen, open Installed apps (on some phones Downloaded apps), tap Cache Cleaner and turn it on. If Android says the setting is restricted, tap App info below, then ⋮, then Allow restricted settings, and try again.</string>
     <string name="enable_turn_on">Turn on</string>
     <string name="not_now">Not now</string>
-    <string name="open_app_settings">Open app settings</string>
+    <string name="open_own_app_info">App info</string>
     <string name="accessibility_summary">Presses Clear cache in Settings for the apps you choose.</string>
     <string name="accessibility_description">Cache Cleaner opens each chosen app\'s Storage page in Settings and presses Clear cache. It acts only on Settings screens and only while a cleaning you started is running. It does not read, collect or send any other content.</string>
     <string name="overlay_title">Cleaning cache…</string>
@@ -33,8 +33,8 @@
     </plurals>
     <string name="nothing_over_limit">No app holds %1$s of cache or more. Smaller caches are set to be skipped in Advanced.</string>
     <plurals name="scan_summary">
-        <item quantity="one">of cache found in %1$d app.</item>
-        <item quantity="other">of cache found in %1$d apps.</item>
+        <item quantity="one">In %1$d app.</item>
+        <item quantity="other">In %1$d apps.</item>
     </plurals>
     <plurals name="report_freed">
         <item quantity="one">Freed %1$s from %2$d app.</item>
@@ -45,13 +45,13 @@
         <item quantity="other">Cleaned %1$d apps.</item>
     </plurals>
     <string name="advanced">Advanced</string>
-    <string name="size_skipped">%1$s · skipped by Clean all</string>
+    <string name="size_skipped">%1$s · skipped</string>
     <string name="skip_added">Clean all will skip %1$s.</string>
     <string name="skip_removed">Clean all will include %1$s again.</string>
     <string name="section_skip">What Clean all skips</string>
     <string name="min_size_label">Skip caches smaller than:</string>
     <string name="min_size_any">Clean every size</string>
-    <string name="min_size_mb">%1$d MB</string>
+    <string name="min_size_mb">%1$d\u00A0MB</string>
     <string name="skip_note">You can also long-press an app on the main screen to skip it or include it again.</string>
     <string name="skip_dialog_title">Apps to skip</string>
     <string name="save">Save</string>
@@ -72,7 +72,7 @@
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
     </plurals>
-    <string name="cache_found">Cache found</string>
+    <string name="cache_found">Cache to clean</string>
     <string name="apps_header">Apps with cache</string>
     <string name="back">Back</string>
     <string name="section_appearance">Appearance</string>
@@ -89,7 +89,7 @@
     <string name="dynamic_color">Wallpaper colors</string>
     <string name="dynamic_color_summary">Use colors from your wallpaper instead of the app\'s teal.</string>
     <string name="section_about">About</string>
-    <string name="service_starting">The cleaning service is starting. Try again in a few seconds.</string>
+    <string name="service_starting">The cleaning service is starting. Try again in a few seconds. If this keeps showing, for example after an update, turn Cache Cleaner off and on again in Accessibility settings.</string>
     <plurals name="report_not_reached">
         <item quantity="one">%1$d app was not reached.</item>
         <item quantity="other">%1$d apps were not reached.</item>
@@ -157,4 +157,22 @@
     <string name="consent_agree">Agree</string>
     <string name="consent_decline">Decline</string>
     <string name="consent_read_policy">Privacy policy</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d skipped app holds %2$s more.</item>
+        <item quantity="other">%1$d skipped apps hold %2$s more.</item>
+    </plurals>
+    <string name="all_listed_skipped">Clean all skips every app listed.</string>
+    <plurals name="report_refilled">
+        <item quantity="one">%1$d app still holds cache, often because it is open or running in the background: %2$s.</item>
+        <item quantity="other">%1$d apps still hold cache, often because they are open or running in the background: %2$s.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="skip_action">Skip in Clean all</string>
+    <string name="include_action">Include in Clean all</string>
+    <string name="skip_search_hint">Search apps</string>
+    <string name="skip_no_match">No app matches.</string>
+    <string name="version_label">Version %1$s</string>
 </resources>

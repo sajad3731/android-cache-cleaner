@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Cache Cleaner</string>
-    <string name="title">Cache Cleaner</string>
+    <string name="title">پاک‌کن حافظه پنهان</string>
     <string name="need_usage_access">برای نمایش حجم حافظه پنهان هر برنامه، این برنامه فهرست برنامه‌های نصب‌شده را می‌خواند و به «دسترسی به میزان استفاده» نیاز دارد. همه بررسی‌ها فقط روی گوشی انجام می‌شود؛ سابقه استفاده از برنامه‌ها خوانده نمی‌شود و هیچ داده‌ای جمع‌آوری یا ارسال نمی‌شود. بدون این دسترسی هم بخش فایل‌های اضافی در پایین قابل استفاده است.</string>
     <string name="grant_usage_access">اجازه دسترسی به میزان استفاده</string>
     <string name="scanning">در حال بررسی برنامه‌ها…</string>
@@ -11,10 +11,10 @@
     <string name="clear_app_description">پاک کردن حافظه پنهان %1$s</string>
     <string name="report_stopped">پیش از پایان متوقف شد.</string>
     <string name="enable_title">روشن کردن پاک‌سازی با یک لمس</string>
-    <string name="enable_message">اندروید به هیچ برنامه‌ای اجازه نمی‌دهد حافظه پنهان برنامه دیگری را مستقیم پاک کند. این برنامه می‌تواند این کار را برایتان انجام دهد: صفحه «فضای ذخیره‌سازی» هر برنامه را در تنظیمات باز می‌کند و دکمه «پاک کردن حافظه پنهان» را می‌زند، دقیقاً همان کاری که خودتان می‌کنید.\n\nسرویس دسترس‌پذیری فقط عنوان دکمه‌های صفحه‌های تنظیمات را برای پیدا کردن «فضای ذخیره‌سازی» و «پاک کردن حافظه پنهان» می‌خواند و فقط هنگام پاک‌سازی‌ای که خودتان شروع کرده‌اید کار می‌کند. هیچ برنامه دیگری را نمی‌خواند و هیچ داده‌ای را جمع‌آوری، ذخیره یا ارسال نمی‌کند.\n\nاگر «الان نه» را بزنید، همچنان می‌توانید حجم حافظه پنهان برنامه‌ها را ببینید، تنظیمات هر برنامه را دستی باز کنید و از بخش فایل‌های اضافی استفاده کنید.\n\nدر صفحه بعد، این برنامه را باز کنید و روشنش کنید. اگر اندروید گفت این تنظیم محدود شده، اطلاعات برنامه را باز کنید، روی ⋮ بزنید و «اجازه دادن به تنظیمات محدودشده» را انتخاب کنید.</string>
+    <string name="enable_message">اندروید به هیچ برنامه‌ای اجازه نمی‌دهد حافظه پنهان برنامه دیگری را مستقیم پاک کند. این برنامه می‌تواند این کار را برایتان انجام دهد: صفحه «فضای ذخیره‌سازی» هر برنامه را در تنظیمات باز می‌کند و دکمه «پاک کردن حافظه پنهان» را می‌زند، دقیقاً همان کاری که خودتان می‌کنید.\n\nسرویس دسترس‌پذیری فقط عنوان دکمه‌های صفحه‌های تنظیمات را برای پیدا کردن «فضای ذخیره‌سازی» و «پاک کردن حافظه پنهان» می‌خواند و فقط هنگام پاک‌سازی‌ای که خودتان شروع کرده‌اید کار می‌کند. هیچ برنامه دیگری را نمی‌خواند و هیچ داده‌ای را جمع‌آوری، ذخیره یا ارسال نمی‌کند.\n\nاگر «الان نه» را بزنید، همچنان می‌توانید حجم حافظه پنهان برنامه‌ها را ببینید، تنظیمات هر برنامه را دستی باز کنید و از بخش فایل‌های اضافی استفاده کنید.\n\nدر صفحه بعد، «برنامه‌های نصب‌شده» (در بعضی گوشی‌ها «برنامه‌های دانلودشده») را باز کنید، این برنامه را بزنید و روشنش کنید. اگر اندروید گفت این تنظیم محدود شده، «اطلاعات برنامه» را در پایین بزنید، روی ⋮ بزنید، «اجازه دادن به تنظیمات محدودشده» را انتخاب کنید و دوباره امتحان کنید.</string>
     <string name="enable_turn_on">روشن کردن</string>
     <string name="not_now">الان نه</string>
-    <string name="open_app_settings">باز کردن تنظیمات برنامه</string>
+    <string name="open_own_app_info">اطلاعات برنامه</string>
     <string name="accessibility_summary">دکمه «پاک کردن حافظه پنهان» را در تنظیمات برای برنامه‌هایی که انتخاب می‌کنید می‌زند.</string>
     <string name="accessibility_description">این برنامه صفحه «فضای ذخیره‌سازی» هر برنامه انتخاب‌شده را در تنظیمات باز می‌کند و «پاک کردن حافظه پنهان» را می‌زند. فقط روی صفحه‌های تنظیمات و فقط هنگام پاک‌سازی‌ای که خودتان شروع کرده‌اید کار می‌کند و محتوای دیگری را نمی‌خواند، جمع نمی‌کند و نمی‌فرستد.</string>
     <string name="overlay_title">در حال پاک کردن حافظه پنهان…</string>
@@ -32,8 +32,8 @@
     </plurals>
     <string name="nothing_over_limit">هیچ برنامه‌ای %1$s حافظه پنهان یا بیشتر ندارد. در «پیشرفته» تنظیم شده که حافظه‌های کوچک‌تر رد شوند.</string>
     <plurals name="scan_summary">
-        <item quantity="one">حافظه پنهان در %1$d برنامه پیدا شد.</item>
-        <item quantity="other">حافظه پنهان در %1$d برنامه پیدا شد.</item>
+        <item quantity="one">در %1$d برنامه.</item>
+        <item quantity="other">در %1$d برنامه.</item>
     </plurals>
     <plurals name="report_freed">
         <item quantity="one">%1$s از %2$d برنامه آزاد شد.</item>
@@ -44,13 +44,13 @@
         <item quantity="other">%1$d برنامه پاک شد.</item>
     </plurals>
     <string name="advanced">پیشرفته</string>
-    <string name="size_skipped">%1$s · در «پاک کردن همه» رد می‌شود</string>
+    <string name="size_skipped">%1$s · رد می‌شود</string>
     <string name="skip_added">«پاک کردن همه» از %1$s رد می‌شود.</string>
     <string name="skip_removed">%1$s دوباره در «پاک کردن همه» پاک می‌شود.</string>
     <string name="section_skip">آنچه «پاک کردن همه» رد می‌کند</string>
     <string name="min_size_label">رد کردن حافظه‌های پنهان کوچک‌تر از:</string>
     <string name="min_size_any">پاک کردن همه اندازه‌ها</string>
-    <string name="min_size_mb">%1$d مگابایت</string>
+    <string name="min_size_mb">%1$d\u00A0مگابایت</string>
     <string name="skip_note">در صفحه اصلی هم می‌توانید روی یک برنامه انگشت را نگه دارید تا رد شود یا دوباره پاک شود.</string>
     <string name="skip_dialog_title">برنامه‌هایی که رد می‌شوند</string>
     <string name="save">ذخیره</string>
@@ -71,7 +71,7 @@
         <item quantity="one">%1$d برنامه</item>
         <item quantity="other">%1$d برنامه</item>
     </plurals>
-    <string name="cache_found">حافظه پنهان پیدا شده</string>
+    <string name="cache_found">حافظه پنهان قابل پاک کردن</string>
     <string name="apps_header">برنامه‌های دارای حافظه پنهان</string>
     <string name="back">بازگشت</string>
     <string name="section_appearance">ظاهر</string>
@@ -86,7 +86,7 @@
     <string name="dynamic_color">رنگ‌های تصویر زمینه</string>
     <string name="dynamic_color_summary">به جای رنگ سبزآبی برنامه، از رنگ‌های تصویر زمینه استفاده شود.</string>
     <string name="section_about">درباره</string>
-    <string name="service_starting">سرویس پاک‌سازی در حال راه‌اندازی است. چند ثانیه دیگر دوباره امتحان کنید.</string>
+    <string name="service_starting">سرویس پاک‌سازی در حال راه‌اندازی است. چند ثانیه دیگر دوباره امتحان کنید. اگر این پیام باقی ماند، مثلاً پس از به‌روزرسانی، این برنامه را در تنظیمات دسترس‌پذیری خاموش و دوباره روشن کنید.</string>
     <plurals name="report_not_reached">
         <item quantity="one">نوبت به %1$d برنامه نرسید.</item>
         <item quantity="other">نوبت به %1$d برنامه نرسید.</item>
@@ -154,4 +154,22 @@
     <string name="consent_agree">موافقم</string>
     <string name="consent_decline">رد می‌کنم</string>
     <string name="consent_read_policy">سیاست حریم خصوصی</string>
+    <plurals name="scan_skipped">
+        <item quantity="one">%1$d برنامه ردشده %2$s دیگر دارد.</item>
+        <item quantity="other">%1$d برنامه ردشده %2$s دیگر دارند.</item>
+    </plurals>
+    <string name="all_listed_skipped">«پاک کردن همه» از همه برنامه‌های این فهرست رد می‌شود.</string>
+    <plurals name="report_refilled">
+        <item quantity="one">%1$d برنامه هنوز حافظه پنهان دارد، اغلب چون باز است یا در پس‌زمینه اجرا می‌شود: %2$s.</item>
+        <item quantity="other">%1$d برنامه هنوز حافظه پنهان دارند، اغلب چون باز هستند یا در پس‌زمینه اجرا می‌شوند: %2$s.</item>
+    </plurals>
+    <plurals name="names_and_more">
+        <item quantity="one">%1$s و %2$d برنامه دیگر</item>
+        <item quantity="other">%1$s و %2$d برنامه دیگر</item>
+    </plurals>
+    <string name="skip_action">رد شدن در «پاک کردن همه»</string>
+    <string name="include_action">پاک شدن در «پاک کردن همه»</string>
+    <string name="skip_search_hint">جست‌وجوی برنامه‌ها</string>
+    <string name="skip_no_match">برنامه‌ای پیدا نشد.</string>
+    <string name="version_label">نسخه %1$s</string>
 </resources>

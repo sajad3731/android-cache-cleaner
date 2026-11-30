@@ -3,8 +3,10 @@ package io.github.sajad3731.cachecleaner
 import android.app.AppOpsManager
 import android.app.usage.StorageStatsManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
@@ -18,6 +20,8 @@ data class AppCache(
     val icon: Drawable?,
     val cacheBytes: Long,
 )
+
+data class SkipCandidate(val packageName: String, val label: String, val icon: Drawable)
 
 data class ScanResult(val apps: List<AppCache>) {
     val totalBytes: Long = apps.sumOf { it.cacheBytes }
@@ -80,12 +84,35 @@ class CacheScanner(private val context: Context) {
         return ScanResult(apps.sortedByDescending { it.cacheBytes })
     }
 
-    /** Every installed app except this one, by label, for choosing which apps Clean all skips. */
-    fun appLabels(): List<Pair<String, String>> =
-        installedApps()
-            .filter { it.packageName != context.packageName }
-            .map { it.packageName to it.loadLabel(packageManager).toString() }
-            .sortedBy { it.second.lowercase() }
+    /**
+     * Apps to choose from for what Clean all skips: those with a launcher icon or installed by
+     * the user, plus any already skipped. System parts with no icon (overlays, drivers,
+     * navigation bar styles) would bury the real apps, and nobody looks for them by name.
+     * Skipped apps come first, then by label.
+     */
+    fun skipCandidates(skipped: Set<String>): List<SkipCandidate> {
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val launchable = queryActivities(launcher).mapTo(HashSet()) { it.activityInfo.packageName }
+        return installedApps()
+            .filter { info ->
+                info.packageName != context.packageName && (
+                    info.packageName in launchable || info.packageName in skipped ||
+                        info.flags and ApplicationInfo.FLAG_SYSTEM == 0
+                    )
+            }
+            .map { info ->
+                SkipCandidate(info.packageName, info.loadLabel(packageManager).toString(), info.loadIcon(packageManager))
+            }
+            .sortedWith(compareBy<SkipCandidate> { it.packageName !in skipped }.thenBy { it.label.lowercase() })
+    }
+
+    private fun queryActivities(intent: Intent): List<ResolveInfo> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(intent, 0)
+        }
 
     private fun installedApps(): List<ApplicationInfo> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
