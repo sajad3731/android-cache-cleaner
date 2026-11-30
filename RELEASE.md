@@ -108,7 +108,7 @@ Cafe Bazaar also accepts a signed APK from the first release (must be `<= 150 MB
 
 | Pishkhan Step / Field | Source File / Value | Notes & Limits |
 | --- | --- | --- |
-| **1. Package** (*بارگذاری فایل*) | `app-bazaar-release.aab` + `.bin` (or `.apk`) | `versionCode = 2`, `versionName = "1.0.1"` |
+| **1. Package** (*بارگذاری فایل*) | `app-bazaar-release.aab` + `.bin` (or `.apk`) | `versionCode = 3`, `versionName = "1.1.0"` |
 | **2. Developer Title** (*عنوان توسعه‌دهنده*) | Chosen developer title in Pishkhan | — |
 | **2. App Type** (*نوع برنامه*) | `برنامه` (Application) | From `store/bazaar/fa/category.txt` |
 | **2. Category** (*دسته‌بندی*) | `ابزارها` (Tools) | From `store/bazaar/fa/category.txt` |

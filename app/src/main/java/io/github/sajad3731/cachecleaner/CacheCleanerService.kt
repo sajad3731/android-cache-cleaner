@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Handler
@@ -523,9 +525,14 @@ class CacheCleanerService : AccessibilityService() {
             ?: DEFAULT_SETTINGS_PACKAGE
         watchedPackages = setOf(settingsPackage, DEFAULT_SETTINGS_PACKAGE)
         fun strings(names: List<String>): List<String> = watchedPackages.flatMap { pkg ->
+            // Settings shows the phone's language, which can differ from the app's own choice.
             val resources = try {
-                packageManager.getResourcesForApplication(pkg)
+                val config = Configuration(this.resources.configuration)
+                config.setLocales(Resources.getSystem().configuration.locales)
+                createPackageContext(pkg, 0).createConfigurationContext(config).resources
             } catch (ignored: PackageManager.NameNotFoundException) {
+                return@flatMap emptyList()
+            } catch (ignored: SecurityException) {
                 return@flatMap emptyList()
             }
             names.mapNotNull { name ->

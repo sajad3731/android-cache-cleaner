@@ -13,7 +13,9 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -116,6 +118,21 @@ class AdvancedActivity : ThemedActivity() {
             prefs.themeMode = mode
             // AppCompat recreates open activities with the new night mode.
             Appearance.applyNightMode(prefs)
+        }
+
+        val languages = listOf(
+            R.id.languageSystem to "",
+            R.id.languageEnglish to "en",
+            R.id.languageFarsi to "fa",
+        )
+        val current = AppCompatDelegate.getApplicationLocales().let { if (it.isEmpty) "" else it[0]?.language.orEmpty() }
+        val languageGroup = findViewById<MaterialButtonToggleGroup>(R.id.languageGroup)
+        languageGroup.check((languages.firstOrNull { it.second == current } ?: languages.first()).first)
+        languageGroup.addOnButtonCheckedListener { _, id, checked ->
+            val tag = languages.firstOrNull { it.first == id }?.second
+            if (!checked || tag == null || tag == current) return@addOnButtonCheckedListener
+            // AppCompat saves the choice and recreates open activities in the new language.
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
         }
 
         findViewById<MaterialSwitch>(R.id.pureBlackSwitch).apply {

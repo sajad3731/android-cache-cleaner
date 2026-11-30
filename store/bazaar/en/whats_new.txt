@@ -1,5 +1,5 @@
-• Initial release of Cache Cleaner on Cafe Bazaar
+• Choose the app language in Advanced: System, English or Persian
+• First-launch privacy disclosure; the app reads nothing until you agree
+• Privacy policy readable inside the app
 • Scan and clear installed app caches without root or ADB
 • Find and selectively remove shared-storage junk files
-• Configurable minimum size threshold, skip list, periodic reminder, and local history
-• Light, dark, and pure black (OLED) themes

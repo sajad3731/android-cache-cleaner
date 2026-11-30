@@ -15,7 +15,7 @@ Download the latest APK from [Releases](https://github.com/sajad3731/android-cac
 - **Clean all** clears the cache of every app that holds any; each row also has its own **Clear** button.
 - **Junk files**: leftover folders of removed apps, app installers (`.apk`), thumbnail caches, empty folders and old large downloads on shared storage, grouped with sizes. You pick what to delete.
 - **Advanced** screen: one-tap cleaning status, appearance, a size limit (0 to 50 MB in 1 MB steps, 1 MB by default; smaller caches are also left out of the main list) and apps for Clean all to skip (long-press a row on the main screen too), a daily or weekly cleaning reminder, and a history of freed space.
-- English and Persian interface (follows the phone language, right-to-left in Persian).
+- English and Persian interface (right-to-left in Persian). Follows the phone language by default; choose System, English or فارسی in Advanced.
 
 Only cache is cleared. Data apps keep elsewhere (downloads, offline media, logins) is never touched. Everything works on a normal phone: no root, no adb, no Developer options.
 

@@ -75,6 +75,8 @@
     <string name="apps_header">برنامه‌های دارای حافظه پنهان</string>
     <string name="back">بازگشت</string>
     <string name="section_appearance">ظاهر</string>
+    <string name="language_label">زبان</string>
+    <string name="language_system">سیستم</string>
     <string name="theme_label">پوسته</string>
     <string name="theme_system">سیستم</string>
     <string name="theme_light">روشن</string>

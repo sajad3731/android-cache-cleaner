@@ -76,6 +76,10 @@
     <string name="apps_header">Apps with cache</string>
     <string name="back">Back</string>
     <string name="section_appearance">Appearance</string>
+    <string name="language_label">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_farsi" translatable="false">فارسی</string>
     <string name="theme_label">Theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>

@@ -84,6 +84,45 @@
                     style="@style/Note"
                     android:layout_marginTop="0dp"
                     android:layout_marginBottom="8dp"
+                    android:text="@string/language_label" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/languageGroup"
+                    style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/languageSystem"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/language_system" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/languageEnglish"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/language_english" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/languageFarsi"
+                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/language_farsi" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    style="@style/Note"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/theme_label" />
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/themeGroup"
